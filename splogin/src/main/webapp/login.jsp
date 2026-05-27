@@ -1,0 +1,20 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%> <%--자바코드사용선언,자바인코딩utf8선언 --%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %><%--jstl 세팅 --%>
+<!DOCTYPE html>
+<html>
+<head><title>로그인</title></head>
+<body>
+    <h2>로그인 시스템 (MVC2)</h2>
+    
+    <!-- 로그인 실패 시 에러 메시지 출력 (JSTL 사용) -->
+    <c:if test="${not empty errorMsg}"> <%--이것은 if문으로$가 ture면 p태그를 실행--%>
+        <p style="color:red;">${errorMsg}</p><%--에러메시지를 style속성을 적용해서 웹에 출력 --%>
+    </c:if>
+    
+    <form action="login.do" method="post"><%--엑션기능으로  --%>
+        아이디: <input type="text" name="id"><br> <%--view input name이 서블릿에 정의된 name과 같아야 한다 --%>
+        비밀번호: <input type="password" name="pw"><br>
+        <input type="submit" value="로그인">
+    </form>
+</body>
+</html>
