@@ -11,33 +11,70 @@ public class MemberDAO {
 	    private String upw = "tiger"; // 본인 DB 비밀번호
 
 	    public MemberDTO loginCheck(String id, String pw) {
-	        MemberDTO dto = null;
-	        Connection conn = null;
-	        PreparedStatement pstmt = null;
-	        ResultSet rs = null;
+	        MemberDTO dto = null;  //리턴값으로 내보낼 dto객체 생성
+	        Connection conn = null; // db와 세션연결한 객체를 참조할 참조변수 생성
+	        PreparedStatement pstmt = null; // db로 쿼리문을 보내기전에 미리 컴파일하고 보관할 변수 생성(보안도 관련됨)
+	        ResultSet rs = null; //db로부터 받아온 쿼리걀과를 텍스트형태로 보관할 변수생성
 	        
-	        String sql = "SELECT username FROM member_test WHERE userid = ? AND userpwd = ?";
+	        String sql = "SELECT username FROM member_test1 WHERE userid = ? AND userpwd = ?";// db에 보낼 쿼리문을 저장할 변수
 	        
 	        try {
-	            Class.forName("oracle.jdbc.driver.OracleDriver");
-	            conn = DriverManager.getConnection(url, uid, upw);
-	            pstmt = conn.prepareStatement(sql);
-	            pstmt.setString(1, id);
+	            Class.forName("oracle.jdbc.driver.OracleDriver");//우리는 오라클jdbc드라이버를 사용한다 명시
+	            conn = DriverManager.getConnection(url, uid, upw);//오라클dbms주소,세션연결을 위한사용자이름,비번을 오라클서버에 전송하여 연결하여 db에 접근 가능한 세션객체를 con에 참조
+	            pstmt = conn.prepareStatement(sql);//db에보낼 쿼리문을 임시저장
+	            pstmt.setString(1, id);//PreparedStatement매서드를 이용해 임시저장된쿼리문내부에?를 매개값의숫자로 순서를 구분하고 매개값의 데이터로?에값지정
 	            pstmt.setString(2, pw);
-	            rs = pstmt.executeQuery();
+	            rs = pstmt.executeQuery();//select쿼리문을 db로 보내고 해당되는 조회값을 리턴하여rs에 저장
 	            
-	            if(rs.next()) { // 일치하는 회원이 있다면
-	                dto = new MemberDTO();
-	                dto.setUserId(id);
-	                dto.setUserName(rs.getString("username"));
-	            }
+	            if(rs.next()) { // 일치하는 회원이 있다면(rs에 저장된 값을 하나씩 읽어오고 없으면 false)
+	                dto = new MemberDTO(); //dto에 DTO객체 생성후 참조시킴
+	                dto.setUserId(id);//dto에 id값저장. 
+	                dto.setUserName(rs.getString("UserName"));// dto username필드에 필드에잇는 데이터중 컬럼명이username인 속성을 저장
+	            }// select문으로 조회한 튜플을 rs에 저장햇고 rs.next로 읽어온 id,username을 기반으로 dto필드에 세러메서드로 저장
+	            
 	        } catch (Exception e) {
-	            e.printStackTrace();
+	            e.printStackTrace();//오류 원인 출력
 	        } finally {
 	            try { if(rs != null) rs.close(); if(pstmt != null) pstmt.close(); if(conn != null) conn.close(); } catch(Exception e) {}
-	        }
-	        return dto; // 로그인 실패 시 null 반환, 성공 시 회원정보 반환
+	        }//역순으로 rs,pst,con 자원 반납(예외발생과 관계없이)
+	        return dto; // 로그인 실패 시 null 반환, 성공 시 dto객체 반환
 	    
 	}
+	    
+	    
+	    public int join(MemberDTO dto) {
+	    	
+	    	
+	    	int result=0;
+		        Connection conn = null; // db와 세션연결한 객체를 참조할 참조변수 생성
+		        PreparedStatement pstmt = null; // db로 쿼리문을 보내기전에 미리 컴파일하고 보관할 변수 생성(보안도 관련됨)
+		       
+		        
+		        String sql = "INSERT INTO member_test1 (userid,userpw,username,useremail,gender)VALUES(?,?,?,?,?) ";// db에 보낼 쿼리문을 저장할 변수
+		        
+		        try {
+		            Class.forName("oracle.jdbc.driver.OracleDriver");//우리는 오라클jdbc드라이버를 사용한다 명시
+		            conn = DriverManager.getConnection(url, uid, upw);//오라클dbms주소,세션연결을 위한사용자이름,비번을 오라클서버에 전송하여 연결하여 db에 접근 가능한 세션객체를 con에 참조
+		            pstmt = conn.prepareStatement(sql);//db에보낼 쿼리문을 임시저장
+		            pstmt.setString(1, dto.getUserId());//PreparedStatement매서드를 이용해 임시저장된쿼리문내부에?를 매개값의숫자로 순서를 구분하고 매개값의 데이터로?에값지정
+		            pstmt.setString(2, dto.getUserPw());
+		            pstmt.setString(3,dto.getUserName() );
+		            pstmt.setString(4,dto.getUserEmail());
+		            pstmt.setString(5, dto.getGender());
+		            result = pstmt.executeUpdate();//pstm로 sql을 완성해서 con으로 db에 쿼리문 보내고 행이추가되면1,추가된바 없으면0리턴
+		            
+		        } catch (Exception e) {
+		            e.printStackTrace();
+		        } finally {
+		            try {  if(pstmt != null) pstmt.close(); if(conn != null) conn.close(); } catch(Exception e) {}
+		        }//역순으로 pst,con 자원 반납(예외발생과 관계없이)
+		        return result;
+	    	
+	    }
+	    
+	    
+	    
+	    
+	    
 
 }
