@@ -10,7 +10,7 @@ import javax.servlet.http.HttpServletResponse;
 import model.MemberDAO;
 import model.MemberDTO;
 
-@WebServlet("/join.do")
+@WebServlet({"/join.do","/joinForm.do"})
 public class JoinServlet extends HttpServlet {
 
 	
@@ -18,7 +18,21 @@ public class JoinServlet extends HttpServlet {
 
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        request.getRequestDispatcher("login.jsp").forward(request, response);
+        //request.getRequestDispatcher("login.jsp").forward(request, response);
+        
+        
+        
+        
+        String uri =request.getRequestURI(); // get방싣으로 들어온 url정보를 문자열로저장
+        
+        if (uri.endsWith("/joinForm.do")) {
+        	
+        	request.getRequestDispatcher("join.jsp").forward(request, response);
+        	
+        }else {}
+        
+        
+        
     }
    
 
@@ -26,6 +40,10 @@ public class JoinServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
      
+        
+        
+        
+        
         
         MemberDTO dto = new MemberDTO();
         
@@ -36,7 +54,7 @@ public class JoinServlet extends HttpServlet {
         dto.setUserEmail(request.getParameter("UserEmail"));
         dto.setGender(request.getParameter("Gender"));
        
-        
+       
         
         MemberDAO dao = new MemberDAO();//dao객체 생성
        int result = dao.join(dto);

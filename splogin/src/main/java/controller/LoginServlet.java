@@ -25,8 +25,8 @@ public class LoginServlet extends HttpServlet {
         
         
         // 1. 사용자가 입력한 값 뽑기
-        String id = request.getParameter("id");// 이 매개변수가 인풋테그 name과 일치해야 한다
-        String pw = request.getParameter("pw"); // 입력폼이나 주소창으로부터 받은 요청,데이터를 pw에 저장
+        String id = request.getParameter("UserId");// 이 매개변수가 인풋테그 name과 일치해야 한다
+        String pw = request.getParameter("UserPw"); // 입력폼이나 주소창으로부터 받은 요청,데이터를 pw에 저장
         
         // 2. Model(DAO)에 로그인 검증 위임
         MemberDAO dao = new MemberDAO();//dao객체 생성

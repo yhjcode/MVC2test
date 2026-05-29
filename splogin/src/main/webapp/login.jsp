@@ -17,6 +17,10 @@
         <input type="submit" value="로그인"> <%-- submit에 의해 로그인버튼을 눌렀을때 input에 입력한 값이 action에 명시된 url로 전송됨 --%>
     </form>
     
+    <input type="button" value="회원가입" onclick="location.href='${pageContext.request.contextPath}/joinForm.do'">
+   
+    
+                                                                                                
     
     
     

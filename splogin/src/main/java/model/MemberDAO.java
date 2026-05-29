@@ -16,7 +16,7 @@ public class MemberDAO {
 	        PreparedStatement pstmt = null; // db로 쿼리문을 보내기전에 미리 컴파일하고 보관할 변수 생성(보안도 관련됨)
 	        ResultSet rs = null; //db로부터 받아온 쿼리걀과를 텍스트형태로 보관할 변수생성
 	        
-	        String sql = "SELECT username FROM member_test1 WHERE userid = ? AND userpwd = ?";// db에 보낼 쿼리문을 저장할 변수
+	        String sql = "SELECT username FROM member_test1 WHERE userid = ? AND userpw = ?";// db에 보낼 쿼리문을 저장할 변수
 	        
 	        try {
 	            Class.forName("oracle.jdbc.driver.OracleDriver");//우리는 오라클jdbc드라이버를 사용한다 명시
