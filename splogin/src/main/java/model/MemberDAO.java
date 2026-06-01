@@ -16,21 +16,49 @@ public class MemberDAO {
 	        PreparedStatement pstmt = null; // db로 쿼리문을 보내기전에 미리 컴파일하고 보관할 변수 생성(보안도 관련됨)
 	        ResultSet rs = null; //db로부터 받아온 쿼리걀과를 텍스트형태로 보관할 변수생성
 	        
-	        String sql = "SELECT username FROM member_test1 WHERE userid = ? AND userpw = ?";// db에 보낼 쿼리문을 저장할 변수
+	        String sql = "SELECT userpw ,username FROM member_test1 WHERE userid = ?";// db에 보낼 쿼리문을 저장할 변수
 	        
 	        try {
 	            Class.forName("oracle.jdbc.driver.OracleDriver");//우리는 오라클jdbc드라이버를 사용한다 명시
 	            conn = DriverManager.getConnection(url, uid, upw);//오라클dbms주소,세션연결을 위한사용자이름,비번을 오라클서버에 전송하여 연결하여 db에 접근 가능한 세션객체를 con에 참조
 	            pstmt = conn.prepareStatement(sql);//db에보낼 쿼리문을 임시저장
 	            pstmt.setString(1, id);//PreparedStatement매서드를 이용해 임시저장된쿼리문내부에?를 매개값의숫자로 순서를 구분하고 매개값의 데이터로?에값지정
-	            pstmt.setString(2, pw);
+	           // pstmt.setString(2, pw);
 	            rs = pstmt.executeQuery();//select쿼리문을 db로 보내고 해당되는 조회값을 리턴하여rs에 저장
 	            
+	            
+	             // 로그인 성공1.비번다름0 일치하는아이디없음-1
 	            if(rs.next()) { // 일치하는 회원이 있다면(rs에 저장된 값을 하나씩 읽어오고 없으면 false)
-	                dto = new MemberDTO(); //dto에 DTO객체 생성후 참조시킴
-	                dto.setUserId(id);//dto에 id값저장. 
-	                dto.setUserName(rs.getString("UserName"));// dto username필드에 필드에잇는 데이터중 컬럼명이username인 속성을 저장
-	            }// select문으로 조회한 튜플을 rs에 저장햇고 rs.next로 읽어온 id,username을 기반으로 dto필드에 세러메서드로 저장
+	            
+	                if(rs.getString("USERPW").equals(pw)) {//만약 아이디,비번 일치
+	                	
+	                    dto = new MemberDTO(); //dto에 DTO객체 생성후 참조시킴
+		                dto.setUserId(id);//dto에 id값저장. 
+		                dto.setUserName(rs.getString("UserName"));// dto username필드에 필드에잇는 데이터중 컬럼명이username인 속성을 저장
+		                dto.setLoginNum(1);
+	                }else {//비번불일치
+	                	
+	                	dto = new MemberDTO();
+	                	dto.setLoginNum(0);
+	                	
+	                	//출력테스트
+//	                	
+	                	System.out.println("입력된 pw 길이: " + pw.length() + " -> [" + pw + "]");
+	                	System.out.println("DB에서 온 pw 길이: " + rs.getString("USERPW").length() + " -> [" + rs.getString("USERPW") + "]");
+	                }
+	            }
+	            else {// 아이디불일치
+	            	dto = new MemberDTO();
+                	dto.setLoginNum(-1);
+	            }
+	            
+	            // 이렇게 rs가 null인지아닌지(쿼리결과테이블이rs에 들어왓는지 아닌지)판단하고 들어왔으면(id가 일치한다는뜻)pw값이 userpw랑 입력한pw랑같은지 아닌지, 같으면 로그인성공
+	            //다르면 비밀번호불일치 -- 각 상황에 맞는 리턴값을 loginNum에 저장
+	            
+	            
+	            
+	            
+	            
 	            
 	        } catch (Exception e) {
 	            e.printStackTrace();//오류 원인 출력
@@ -73,8 +101,50 @@ public class MemberDAO {
 	    }
 	    
 	    
-	    
-	    
+	    //if(dao.isIdDuplicate(id)) { // boolean 타입으로 매개변수로 받은 id가 db에 있는지 없는지 조회해서 있으면 true, 없으면 fales
+	    // 회원가입시 발생하는 오류 처리 메서드
+	    public boolean isIdDuplicate(String id ){
+	    	
+	    	boolean isDuplicate = false;
+	    	
+		        Connection conn = null; // db와 세션연결한 객체를 참조할 참조변수 생성
+		        PreparedStatement pstmt = null; // db로 쿼리문을 보내기전에 미리 컴파일하고 보관할 변수 생성(보안도 관련됨)
+		        ResultSet rs = null; //db로부터 받아온 쿼리걀과를 텍스트형태로 보관할 변수생성
+		        
+		        String sql = "SELECT COUNT(*) FROM member_test1 WHERE userid = ?";// db에 보낼 쿼리문을 저장할 변수
+		        
+		        try {
+		            Class.forName("oracle.jdbc.driver.OracleDriver");//우리는 오라클jdbc드라이버를 사용한다 명시
+		            conn = DriverManager.getConnection(url, uid, upw);//오라클dbms주소,세션연결을 위한사용자이름,비번을 오라클서버에 전송하여 연결하여 db에 접근 가능한 세션객체를 con에 참조
+		            pstmt = conn.prepareStatement(sql);//db에보낼 쿼리문을 임시저장
+		            pstmt.setString(1, id);//PreparedStatement매서드를 이용해 임시저장된쿼리문내부에?를 매개값의숫자로 순서를 구분하고 매개값의 데이터로?에값지정
+		            rs = pstmt.executeQuery();//select쿼리문을 db로 보내고 해당되는 조회값을 리턴하여rs에 저장
+		            
+	
+		            if(rs.next()) {
+		            	
+		            	 int result = rs.getInt(1);
+		            	if(result >0) {
+		            		isDuplicate = true;
+		            		
+		            	}else {
+		            		
+		            		isDuplicate = false;
+		            		
+		            		
+		            	}
+		            }
+		            
+		        } catch (Exception e) {
+		            e.printStackTrace();//오류 원인 출력
+		        } finally {
+		            try { if(rs != null) rs.close(); if(pstmt != null) pstmt.close(); if(conn != null) conn.close(); } catch(Exception e) {}
+		        }//역순으로 rs,pst,con 자원 반납(예외발생과 관계없이)
+				return isDuplicate;
+				
+		      
+	    	
+	    }
 	    
 
 }

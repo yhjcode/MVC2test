@@ -44,6 +44,51 @@ public class JoinServlet extends HttpServlet {
         
         
         
+        String id = request.getParameter("UserId");
+        String pw1 =request.getParameter("UserPw");// 우선 입력받은 비번, 비번2를 추출해서 문자열변수에 저장
+        String pw2 =request.getParameter("UserPwCheck");
+        String name = request.getParameter("UserName");
+        String email = request.getParameter("UserEmail");
+        String gender  = request.getParameter("Gender");
+        
+     
+        // 회원가입폼 입력받은거 공백검사
+        
+        if(id == null|| id.trim().isEmpty()||pw1==null||pw1.trim().isEmpty()||pw2== null || pw2.trim().isEmpty()||name ==null || name.trim().isEmpty()||
+        		email == null || email.trim().isEmpty()|| gender == null|| gender.trim().isEmpty() ) {
+        // 입력받은 데이터들중 null이나 빈칸공백이 하나라도 있을경우
+        	
+        	  System.out.println("[보안 경고] 파라미터 변조 의심: 필수 항목 누락 유입됨.");
+              request.setAttribute("errorMsg", "모든 필수 항목을 올바르게 입력해주세요.");
+              request.getRequestDispatcher("/join.jsp").forward(request, response);
+              return; // 즉시 중단
+        }
+        
+
+       // 비밀번호 더블체크작업 
+       if(!pw1.equals(pw2)) { // 비번1과 비번2가 다를 경우
+    	   
+    	   System.out.println("[보안 경고] 파라미터 변조 탐지: 비번 불일치 데이터 강제 전송됨. 시도된 ID: " + id);
+           
+           // 사용자에게는 친절한 안내 메시지 전달
+           request.setAttribute("errorMsg", "비밀번호와 비밀번호 확인이 일치하지 않습니다.");
+           request.getRequestDispatcher("/join.jsp").forward(request, response);
+           return; // 즉시 중단 (DB 근처에도 안 가고 리턴)
+    	   
+       }
+
+       MemberDAO dao = new MemberDAO();//dao객체 생성
+        // 아이디 중복검사 	
+        	if(dao.isIdDuplicate(id)) { // boolean 타입으로 매개변수로 받은 id가 db에 있는지 없는지 조회해서 있으면 true, 없으면 fales
+        		
+        		request.setAttribute("errorMsg", "이미 가입된 아이디입니다.");
+                request.getRequestDispatcher("/join.jsp").forward(request, response);
+                return; 
+        		
+        	}
+       
+       
+        	
         
         MemberDTO dto = new MemberDTO();
         
@@ -56,7 +101,7 @@ public class JoinServlet extends HttpServlet {
        
        
         
-        MemberDAO dao = new MemberDAO();//dao객체 생성
+        
        int result = dao.join(dto);
         
         if(result>0){// db에행추가를 성공했을때

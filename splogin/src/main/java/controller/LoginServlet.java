@@ -35,16 +35,35 @@ public class LoginServlet extends HttpServlet {
         if(user != null) { // user에 dto객체가 참조되었다면
             // 로그인 상태를 유지하기 위해 세션(Session) 가방에 회원 정보 저장
         	
+        	if(user.getLoginNum()==1) {
+  
+        		  HttpSession session = request.getSession();//requset마다 고유번호가 있는데 이 고유번호의 request에 세션을 할당함(톰켓서버와 request를 보낸 사용자 웹르라우저간의)
+                  session.setAttribute("loginUser", user);//그 세션 내부의 key값을 loginuser로 설정하고 기억(로그인 세션을 유지하기위함)
+                  // 메인 페이지로 이동 (URL이 바뀌도록 Redirect)
+                  response.sendRedirect("main.jsp");// response라는 스트림에 담긴 login.jsp가 처리한 화면결과를 "main.jsp"로 전송?
+ 
+        	}else if(user.getLoginNum()== 0){// 아이디는 맞는데 비번이 틀릴때
+              		request.setAttribute("errorMsg", "아이디 또는 비밀번호가 틀렸습니다.");//에러메세지를 설정하고 request에 저장
+                    request.getRequestDispatcher("login.jsp").forward(request, response);//제어권을 login.jsp로 이동시키고 애러메시지도 같이 보냄
+              		System.out.println("비밀번호가 일치하지 않습니다");
+              		
+            	}else if(user.getLoginNum()== -1) { // 로그인 실패. user== null인 경우
+            		
+                		request.setAttribute("errorMsg", "아이디 또는 비밀번호가 틀렸습니다.");//에러메세지를 설정하고 request에 저장
+                        request.getRequestDispatcher("login.jsp").forward(request, response);//제어권을 login.jsp로 이동시키고 애러메시지도 같이 보냄
+                        System.out.println("아이디가 일치하지 않습니다");
+                	}else {
+                		 // 그 외의 오류 ()
+//                      request.setAttribute("errorMsg", "아이디 또는 비밀번호가 틀렸습니다.");//에러메세지를 설정하고 request에 저장
+//                      request.getRequestDispatcher("login.jsp").forward(request, response);//제어권을 login.jsp로 이동시키고 애러메시지도 같이 보냄
+                	}
+
+
+                
+
         	
-            HttpSession session = request.getSession();//requset마다 고유번호가 있는데 이 고유번호의 request에 세션을 할당함(톰켓서버와 request를 보낸 사용자 웹르라우저간의)
-            session.setAttribute("loginUser", user);//그 세션 내부의 key값을 loginuser로 설정하고 기억(로그인 세션을 유지하기위함)
-            
-            // 메인 페이지로 이동 (URL이 바뀌도록 Redirect)
-            response.sendRedirect("main.jsp");// response라는 스트림에 담긴 login.jsp가 처리한 화면결과를 "main.jsp"로 전송?
-        } else { // 로그인 실패
-            // 에러 메시지를 담아서 로그인 폼으로 돌아감 (Forward)
-            request.setAttribute("errorMsg", "아이디 또는 비밀번호가 틀렸습니다.");//에러메세지를 설정하고 request에 저장
-            request.getRequestDispatcher("login.jsp").forward(request, response);//제어권을 login.jsp로 이동시키고 애러메시지도 같이 보냄
-        }
+        	
+          
+        } 
     }
 }

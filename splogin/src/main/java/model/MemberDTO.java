@@ -13,6 +13,21 @@ package model;
 	    //회원가입을 위해 이메일 성별추가
 	    private String UserEmail;
 	    private String Gender;
+	    private int LoginNum;
+	    
+	    
+	    
+	    
+	    
+	    
+		public int getLoginNum() {
+			return LoginNum;
+		}
+		public void setLoginNum(int loginNum) {
+			LoginNum = loginNum;
+		}
+		
+		
 		public String getUserId() {
 			return UserId;
 		}
