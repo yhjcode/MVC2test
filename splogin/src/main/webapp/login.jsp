@@ -4,7 +4,8 @@
 <html>
 <head><title>로그인</title></head>
 <body>
-    <h2>로그인 시스템 (MVC2)</h2>
+
+    <h2>로그인</h2>
     
     <!-- 로그인 실패 시 에러 메시지 출력 (JSTL 사용) -->
     <c:if test="${not empty errorMsg}"> <%--이것은 if문으로$가 ture면 p태그를 실행--%>

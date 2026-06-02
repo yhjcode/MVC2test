@@ -16,6 +16,11 @@
     <h2>안녕하세요, ${loginUser.userName}님! 로그정상 작동합니다.</h2>
     <p>아이디: ${loginUser.userId}</p>
     
+    
+    
+    <input type="button" value="마이페이지" onclick="location.href='${pageContext.request.contextPath}/MyPage.do'"><br>
+    
+    
     <a href="login.jsp">로그아웃 (처음으로)</a>
 </body>
 </html>
