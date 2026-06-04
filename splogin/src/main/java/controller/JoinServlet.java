@@ -7,6 +7,8 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+
 import model.MemberDAO;
 import model.MemberDTO;
 
@@ -103,21 +105,30 @@ public class JoinServlet extends HttpServlet {
         
         
        int result = dao.join(dto);
+      
         
         if(result>0){// db에행추가를 성공했을때
         	
-        	request.setAttribute("successMsg", "회원가입 성공.");
-        	
-        	request.getRequestDispatcher("main.jsp").forward(request, response);
         	
         	
+      	  HttpSession session = request.getSession();//requset마다 고유번호가 있는데 이 고유번호의 request에 세션을 할당함(톰켓서버와 request를 보낸 사용자 웹르라우저간의)
+      	 session.setAttribute("successMsg", "회원가입이 성공적으로 완료되었습니다!");
+          session.setAttribute("loginUser", dto);//그 세션 내부의 key값을 loginuser로 설정하고 기억(로그인 세션을 유지하기위함)
+          // 메인 페이지로 이동 (URL이 바뀌도록 Redirect)
+          
+          
+          
+         response.sendRedirect("main.jsp");// response라는 스트림에 담긴 login.jsp가 처리한 화면결과를 "main.jsp"로 전송?
+
+
+         return;
 
         }        	
         	
            
          else if(result<=0) { //행추가가 실패햇을때
             // 에러 메시지를 담아서 로그인 폼으로 돌아감 (Forward)
-            request.setAttribute("errorMsg", "아이디 또는 비밀번호가 틀렸습니다.");//에러메세지를 설정하고 request에 저장
+            request.setAttribute("errorMsg", "다시 입력해주세요.");//에러메세지를 설정하고 request에 저장
             request.getRequestDispatcher("join.jsp").forward(request, response);//제어권을 login.jsp로 이동시키고 애러메시지도 같이 보냄
         }
     }

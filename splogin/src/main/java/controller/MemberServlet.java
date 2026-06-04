@@ -1,12 +1,14 @@
 package controller;
 
 import java.io.IOException;
+import java.io.PrintWriter;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import model.MemberDAO;
 import model.MemberDTO;
@@ -67,7 +69,7 @@ import model.MemberDTO;
 	        if(id == null|| id.trim().isEmpty()||pw1==null||pw1.trim().isEmpty()||pw2== null || pw2.trim().isEmpty() ) {
 	        // 입력받은 데이터들중 null이나 빈칸공백이 하나라도 있을경우
 	        	
-	        	  System.out.println("[보안 경고] 파라미터 변조 의심: 필수 항목 누락 유입됨. 시도된 ID: " +id);
+	        	  System.out.println("[보안 경고] 파라미터 변조 의심: 필수 항목 누락 유입됨. 시도된 ID: " + id);
 	              request.setAttribute("errorMsg", "모든 필수 항목을 올바르게 입력해주세요.");
 	              request.getRequestDispatcher("/MemberDelete.jsp").forward(request, response);
 	              return; // 즉시 중단
@@ -91,33 +93,41 @@ import model.MemberDTO;
 	       
 	       
 	        	
-	        
-//	        MemberDTO dto = new MemberDTO();
-//	        
-//	        // 1. 사용자가 입력한 값 뽑기
-//	        dto.setUserId(request.getParameter("UserId"));//Join.jsp의 action속성 이름과 통일시켜야한다
-//	        dto.setUserPw(request.getParameter("UserPw"));
-//	       
-//	       
-	        
+
 	        
 	       int result = dao.DeleteMemer(id, pw1);
 	        
-	        if(result>0){// db에행추가를 성공했을때
-	        	
-	        	request.setAttribute("successMsg", "회원탈퇴 완료.");
-	        	
-	        	request.getRequestDispatcher("main.jsp").forward(request, response);
+	        if(result>0){// 튜플삭제 성공시
 	        	
 	        	
+	        	 HttpSession session = request.getSession();
+	        	    
+	        	    // 2. 알림창에 띄울 메시지를 세션에 임시 저장 (리다이렉트 후에도 유지되도록)
+	        	    session.setAttribute("msg", "회원탈퇴가 완료되었습니다. 그동안 이용해주셔서 감사합니다.");
+	        	    
+	        	    // 3. 기존 세션의 로그인 정보만 먼저 제거 (또는 세션을 새로 고침)
+	        	    session.removeAttribute("loginUser"); 
+	        	    
+	        	    // 4. 로그인 폼으로 주소 이동 (리다이렉트)
+	        	    response.sendRedirect("login.jsp");
 
 	        }        	
 	        	
+	        
+	        
+	        
+	        /*
+	         * forward를 쓰는 경우: 등록/수정/삭제가 아니라 단순히 DB에서 데이터를 조회해서 화면에 보여줄 때 (예: 회원정보 수정 폼 이동, 마이페이지 이동, 게시글 상세보기)
+	         * sendRedirect를 쓰는 경우: DB의 데이터를 변경(INSERT, UPDATE, DELETE)하거나 로그아웃/회원탈퇴처럼 세션 상태를 바꿀 때 (새로고침 중복 방지 목적)
+	         * 
+	         * 
+	         * 
+	         * */
 	           
-	         else if(result<=0) { //행추가가 실패햇을때
-	            // 에러 메시지를 담아서 로그인 폼으로 돌아감 (Forward)
+	         else if(result<=0) { 
+	           
 	            request.setAttribute("errorMsg", "아이디 또는 비밀번호가 틀렸습니다.");//에러메세지를 설정하고 request에 저장
-	            request.getRequestDispatcher("join.jsp").forward(request, response);//제어권을 login.jsp로 이동시키고 애러메시지도 같이 보냄
+	            request.getRequestDispatcher("MemberDelete.jsp").forward(request, response);//제어권을 login.jsp로 이동시키고 애러메시지도 같이 보냄
 	        }
 	    }
 	

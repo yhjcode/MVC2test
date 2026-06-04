@@ -156,15 +156,15 @@ public class MemberDAO {
 	        PreparedStatement pstmt = null; // db로 쿼리문을 보내기전에 미리 컴파일하고 보관할 변수 생성(보안도 관련됨)
 	        ResultSet rs = null; //db로부터 받아온 쿼리걀과를 텍스트형태로 보관할 변수생성
 	        
-	        String sql = "DELETE FROM MEMBER_TEST1 WHERE USERPW=? AND WHERE USERID=?";// db에 보낼 쿼리문을 저장할 변수
+	        String sql = "DELETE FROM MEMBER_TEST1 WHERE  USERID=?  AND USERPW=?";// db에 보낼 쿼리문을 저장할 변수
 	        
 	        try {
 	            Class.forName("oracle.jdbc.driver.OracleDriver");//우리는 오라클jdbc드라이버를 사용한다 명시
 	            conn = DriverManager.getConnection(url, uid, upw);//오라클dbms주소,세션연결을 위한사용자이름,비번을 오라클서버에 전송하여 연결하여 db에 접근 가능한 세션객체를 con에 참조
 	            pstmt = conn.prepareStatement(sql);//db에보낼 쿼리문을 임시저장
-	            pstmt.setString(1, pw);//PreparedStatement매서드를 이용해 임시저장된쿼리문내부에?를 매개값의숫자로 순서를 구분하고 매개값의 데이터로?에값지정
-	            pstmt.setString(2, id);
-	            result = pstmt.executeUpdate(sql);
+	            pstmt.setString(1, id);//PreparedStatement매서드를 이용해 임시저장된쿼리문내부에?를 매개값의숫자로 순서를 구분하고 매개값의 데이터로?에값지정
+	            pstmt.setString(2, pw);
+	            result = pstmt.executeUpdate();//영향을 받은 튜플의 수를 리턴
 	            
 
 	       

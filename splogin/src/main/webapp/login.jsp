@@ -14,6 +14,16 @@
     
     
     
+    <!--  회원탈퇴후 JSTL을 이용해 메시지가 있을 때만 alert 창 띄우기 -->
+<c:if test="${not empty sessionScope.msg}">
+    <script>
+        alert("${sessionScope.msg}");
+    </script>
+    <!-- 알림창을 한 번 띄운 후에는 세션에서 메시지를 지워줍니다 (새로고침 시 또 뜨는 것 방지) -->
+    <c:remove var="msg" scope="session" />
+</c:if>
+    
+    
     <form action="login.do" method="post"><%--action= 이 요청을 처리할 url주소명시, method= 엑션에 정의된 주소로 데이터를보낼 방식 명시   --%>
         아이디: <input type="text" name="UserId"><br> <%--view input name이 서블릿에 정의된 name과 같아야 한다 --%>
         비밀번호: <input type="password" name="UserPw"><br>
