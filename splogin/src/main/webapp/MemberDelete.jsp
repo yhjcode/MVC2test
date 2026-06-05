@@ -61,7 +61,7 @@
 
 
    <form action="Change.do" method="post"><%--action= 이 요청을 처리할 url주소명시, method= 엑션에 정의된 주소로 데이터를보낼 방식 명시   --%>
-       아이디: <input type="text" name="UserId"><br> <%--view input name이 서블릿에 정의된 name과 같아야 한다 --%>
+      <%--아이디: <input type="text" name="UserId"><br> view input name이 서블릿에 정의된 name과 같아야 한다 --%>
         비밀번호: <input type="password" name="UserPw" id="UserPw" ><br>
          비밀번호 확인: <input type="password" id="UserPwCheck" name="UserPwCheck" onkeyup="checkPassword();">
            <span id="pwMatchMessage"></span><br> <!-- 메시지가 출력될 공간 -->

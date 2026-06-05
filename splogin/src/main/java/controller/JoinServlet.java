@@ -118,7 +118,7 @@ public class JoinServlet extends HttpServlet {
           
           
           
-         response.sendRedirect("main.jsp");// response라는 스트림에 담긴 login.jsp가 처리한 화면결과를 "main.jsp"로 전송?
+         response.sendRedirect("main.jsp");
 
 
          return;
@@ -127,9 +127,9 @@ public class JoinServlet extends HttpServlet {
         	
            
          else if(result<=0) { //행추가가 실패햇을때
-            // 에러 메시지를 담아서 로그인 폼으로 돌아감 (Forward)
+            // 에러 메시지를 담아서 조인 폼으로 돌아감 (Forward)
             request.setAttribute("errorMsg", "다시 입력해주세요.");//에러메세지를 설정하고 request에 저장
-            request.getRequestDispatcher("join.jsp").forward(request, response);//제어권을 login.jsp로 이동시키고 애러메시지도 같이 보냄
+            request.getRequestDispatcher("join.jsp").forward(request, response);//제어권을 jo in.jsp로 이동시키고 애러메시지도 같이 보냄
         }
     }
 	

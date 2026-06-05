@@ -14,12 +14,21 @@ package model;
 	    private String UserEmail;
 	    private String Gender;
 	    private int LoginNum;
+	    private String Status;
 	    
 	    
 	    
 	    
 	    
 	    
+		public String getStatus() {
+			return Status;
+		}
+		public void setStatus(String status) {
+			Status = status;
+			
+			
+		}
 		public int getLoginNum() {
 			return LoginNum;
 		}

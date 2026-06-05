@@ -16,7 +16,7 @@ public class MemberDAO {
 	        PreparedStatement pstmt = null; // db로 쿼리문을 보내기전에 미리 컴파일하고 보관할 변수 생성(보안도 관련됨)
 	        ResultSet rs = null; //db로부터 받아온 쿼리걀과를 텍스트형태로 보관할 변수생성
 	        
-	        String sql = "SELECT userpw ,username FROM member_test1 WHERE userid = ?";// db에 보낼 쿼리문을 저장할 변수
+	        String sql = "SELECT userpw ,username FROM member_test1 WHERE USERID = ? AND STATUS ='I' ";// db에 보낼 쿼리문을 저장할 변수
 	        
 	        try {
 	            Class.forName("oracle.jdbc.driver.OracleDriver");//우리는 오라클jdbc드라이버를 사용한다 명시
@@ -36,6 +36,9 @@ public class MemberDAO {
 		                dto.setUserId(id);//dto에 id값저장. 
 		                dto.setUserName(rs.getString("UserName"));// dto username필드에 필드에잇는 데이터중 컬럼명이username인 속성을 저장
 		                dto.setLoginNum(1);
+		                dto.setUserEmail(rs.getString("UserEmail"));
+		                dto.setGender(rs.getString("Gender"));
+		                dto.setStatus(rs.getString("Status"));
 	                }else {//비번불일치
 	                	
 	                	dto = new MemberDTO();
@@ -148,7 +151,7 @@ public class MemberDAO {
 	    
 	    //회원탈퇴메서드 (db에서 회원탈퇴폼에서 입력받은 pw와 일치하는 행 삭제)
 	    
-	    public int DeleteMemer(String id , String pw ) {
+	    public int DeleteMemer( String id, String pw ) {
 	    	
 	    	
 	    	int result=0;
@@ -156,13 +159,13 @@ public class MemberDAO {
 	        PreparedStatement pstmt = null; // db로 쿼리문을 보내기전에 미리 컴파일하고 보관할 변수 생성(보안도 관련됨)
 	        ResultSet rs = null; //db로부터 받아온 쿼리걀과를 텍스트형태로 보관할 변수생성
 	        
-	        String sql = "DELETE FROM MEMBER_TEST1 WHERE  USERID=?  AND USERPW=?";// db에 보낼 쿼리문을 저장할 변수
+	        String sql =  " UPDATE MEMBER_TEST1 SET STATUS = 'D' ,D_DATE= SYSDATE WHERE USERID = ? AND  USERPW=? "; // db에 보낼 쿼리문을 저장할 변수
 	        
 	        try {
 	            Class.forName("oracle.jdbc.driver.OracleDriver");//우리는 오라클jdbc드라이버를 사용한다 명시
 	            conn = DriverManager.getConnection(url, uid, upw);//오라클dbms주소,세션연결을 위한사용자이름,비번을 오라클서버에 전송하여 연결하여 db에 접근 가능한 세션객체를 con에 참조
 	            pstmt = conn.prepareStatement(sql);//db에보낼 쿼리문을 임시저장
-	            pstmt.setString(1, id);//PreparedStatement매서드를 이용해 임시저장된쿼리문내부에?를 매개값의숫자로 순서를 구분하고 매개값의 데이터로?에값지정
+	            pstmt.setString(1, id);//현제 로그인상태 세션에서 추출한 ID를 대입함으로 다른아이디,비번으로 접근하는걸 차단
 	            pstmt.setString(2, pw);
 	            result = pstmt.executeUpdate();//영향을 받은 튜플의 수를 리턴
 	            
@@ -177,6 +180,43 @@ public class MemberDAO {
 			
 			
 	    	return result;
+	    }
+	    
+	    
+	    // 회원정보수정메서드
+	    public int updateMem(MemberDTO dto ) {
+	    	
+	    	int result=0;
+	        Connection conn = null; // db와 세션연결한 객체를 참조할 참조변수 생성
+	        PreparedStatement pstmt = null; // db로 쿼리문을 보내기전에 미리 컴파일하고 보관할 변수 생성(보안도 관련됨)
+	        ResultSet rs = null; //db로부터 받아온 쿼리걀과를 텍스트형태로 보관할 변수생성
+	        
+	        String sql =  " UPDATE MEMBER_TEST1 SET  USERPW = ?, USERNAME = ?, USEREMAIL = ? ,GENDER =?    WHERE USERID = ?  "; // db에 보낼 쿼리문을 저장할 변수
+	        
+	        try {
+	            Class.forName("oracle.jdbc.driver.OracleDriver");//우리는 오라클jdbc드라이버를 사용한다 명시
+	            conn = DriverManager.getConnection(url, uid, upw);//오라클dbms주소,세션연결을 위한사용자이름,비번을 오라클서버에 전송하여 연결하여 db에 접근 가능한 세션객체를 con에 참조
+	            pstmt = conn.prepareStatement(sql);//db에보낼 쿼리문을 임시저장
+	            pstmt.setString(1, dto.getUserPw());//현제 로그인상태 세션에서 추출한 ID를 대입함으로 다른아이디,비번으로 접근하는걸 차단
+	            pstmt.setString(2, dto.getUserName());
+	            pstmt.setString(2, dto.getUserEmail());
+	            pstmt.setString(2, dto.getGender());
+	            pstmt.setString(2, dto.getUserId());
+	            
+	            result = pstmt.executeUpdate();//영향을 받은 튜플의 수를 리턴
+	            
+
+	       
+	            
+	        } catch (Exception e) {
+	            e.printStackTrace();//오류 원인 출력
+	        } finally {
+	            try { if(rs != null) rs.close(); if(pstmt != null) pstmt.close(); if(conn != null) conn.close(); } catch(Exception e) {}
+	        }//역순으로 rs,pst,con 자원 반납(예외발생과 관계없이)
+			
+			
+	    	return result;
+	    	
 	    }
 
 }
